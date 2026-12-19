@@ -156,3 +156,147 @@
 .metadataActions button {
     gap: 0.375rem;
 }
+
+.imageSlots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+}
+
+.imageSlot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: min-content;
+}
+
+.imageFrame {
+    position: relative;
+    display: block;
+    height: 9rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    cursor: pointer;
+    background-color: var(--color-bg);
+}
+
+.imageFrameCover {
+    aspect-ratio: 2 / 3;
+}
+
+.imageFrameGame {
+    aspect-ratio: 3 / 4;
+}
+
+.imageFrameBackdrop {
+    aspect-ratio: 16 / 9;
+}
+
+.imageFrameEmpty {
+    border: 2px dashed var(--color-muted);
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.imageFrameEmpty:hover {
+    border-color: var(--foreground);
+}
+
+.imageFrameBusy {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.imageFill {
+    object-fit: cover;
+}
+
+.imageEmpty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.imageFrameEmpty:hover .imageEmpty {
+    color: var(--foreground);
+}
+
+.imageOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.imageFrame:hover .imageOverlay,
+.imageFrameBusy .imageOverlay,
+.imageFileInput:focus-visible + .imageFrame .imageOverlay {
+    opacity: 1;
+}
+
+.imageFileInput:focus-visible + .imageFrame {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+}
+
+.imageSlotFooter {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.imageSlotTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.imageRemove {
+    padding: 0;
+    white-space: nowrap;
+    border: none;
+    background: none;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.imageRemove:hover {
+    color: var(--foreground);
+}
+
+.imageRemove:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.imageError {
+    composes: searchError;
+    text-align: center;
+}
+
+.imageStatus {
+    composes: searchStatus;
+    text-align: center;
+}

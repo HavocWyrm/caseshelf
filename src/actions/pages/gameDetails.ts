@@ -15,6 +15,10 @@ export async function getGameById(id: number): Promise<GameDetail | null> {
       collectionItem.type,
       collectionItem.owned,
       collectionItem.release_year,
+      coverImage.file_hash AS cover_hash,
+      coverImage.source AS cover_source,
+      backdropImage.file_hash AS backdrop_hash,
+      backdropImage.source AS backdrop_source,
       game.platform_id,
       platform.name AS platform_name,
       platform.short_name AS platform_short_name,
@@ -39,6 +43,8 @@ export async function getGameById(id: number): Promise<GameDetail | null> {
     LEFT JOIN franchise_item franchiseItem ON franchiseItem.collection_item_id = collectionItem.id
     LEFT JOIN franchise ON franchise.id = franchiseItem.franchise_id
     LEFT JOIN item_url ON item_url.collection_item_id = collectionItem.id
+    LEFT JOIN item_image coverImage ON coverImage.collection_item_id = collectionItem.id AND coverImage.kind = 'cover'
+    LEFT JOIN item_image backdropImage ON backdropImage.collection_item_id = collectionItem.id AND backdropImage.kind = 'backdrop'
     WHERE collectionItem.id = $1
   `, [id]);
 
@@ -60,6 +66,11 @@ export async function getGameById(id: number): Promise<GameDetail | null> {
         franchise_order: row.franchise_order ?? null,
         site_label: row.site_label ?? null,
         site_url: row.site_url ?? null,
+        cover_hash: row.cover_hash ?? null,
+        images: {
+            cover: row.cover_hash ? { hash: row.cover_hash, source: row.cover_source } : null,
+            backdrop: row.backdrop_hash ? { hash: row.backdrop_hash, source: row.backdrop_source } : null,
+        },
         synopsis: row.synopsis ?? null,
         provider: row.provider ?? null,
         provider_id: row.provider_id ?? null,

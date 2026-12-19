@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { ChevronLeft } from "lucide-react";
+import { imageUrl } from "@/lib/helpers/image";
 import { CollectionItem } from "@/types/item";
 import styles from "@/styles/sort.module.css";
 import pageStyles from "@/styles/page.module.css";
@@ -13,21 +15,6 @@ type Props = {
 function getGroupLabel(item: CollectionItem): string {
     const genre = item.primary_genre_name ?? "No Genre";
     return item.type === "game" ? `${item.platform_name} — ${genre}` : genre;
-}
-
-function getDisplayTitle(item: CollectionItem): string {
-    if (item.franchise_name) {
-        return item.franchise_order
-            ? `${item.franchise_name} #${item.franchise_order} — ${item.title}`
-            : `${item.franchise_name} — ${item.title}`;
-    }
-    return item.title;
-}
-
-function getSubtitle(item: CollectionItem): string {
-    const parts = [];
-    if (item.release_year) parts.push(item.release_year.toString());
-    return parts.join(" · ");
 }
 
 export default function SortPageClient({ items, type }: Props) {
@@ -68,14 +55,24 @@ export default function SortPageClient({ items, type }: Props) {
                         <ol className={styles.list} start={counter}>
                             {group.items.map((item) => {
                                 const num = counter++;
-                                const subtitle = getSubtitle(item);
                                 return (
                                     <li key={item.id} className={styles.listItem}>
                                         <span className={styles.number}>{num}</span>
-                                        <span className={styles.itemTitle}>{getDisplayTitle(item)}</span>
-                                        {subtitle && (
-                                            <span className={styles.subtitle}>{subtitle}</span>
-                                        )}
+                                        <span className={styles.itemTitle}>
+                                            {item.title}
+                                            {item.release_year && <span className={styles.year}> ({item.release_year})</span>}
+                                        </span>
+                                        <span className={`${styles.thumb} ${item.type === "game" ? styles.thumbGame : ""}`} aria-hidden="true">
+                                            {item.cover_hash && (
+                                                <Image
+                                                    src={imageUrl(item.cover_hash)}
+                                                    alt=""
+                                                    fill
+                                                    unoptimized
+                                                    className={styles.thumbImage}
+                                                />
+                                            )}
+                                        </span>
                                     </li>
                                 );
                             })}

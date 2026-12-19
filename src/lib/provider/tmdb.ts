@@ -1,12 +1,13 @@
 import "server-only";
 import { getProviderCredentials } from "@/lib/providerSetting";
-import { METADATA_REGION } from "@/lib/metadataRegion";
+import { METADATA_LANGUAGE, METADATA_REGION } from "@/lib/metadataRegion";
 import { acquireToken } from "@/lib/provider/rateLimiter";
 import {
     MetadataProvider,
     ProviderCollection,
     ProviderDetail,
     ProviderGenre,
+    ProviderImage,
     isProviderNotConfigured,
     isProviderRequestError,
     ProviderNotConfiguredError,
@@ -20,10 +21,27 @@ import { ItemType } from "@/types/item";
 const BASE_URL = "https://api.themoviedb.org/3";
 const SEARCH_LIMIT = 20;
 const THEATRICAL_RELEASE = 3;
+const IMAGE_URL = "https://image.tmdb.org/t/p";
+const POSTER_SIZE = "w500";
+const BACKDROP_SIZE = "w1280";
+const IMAGE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/;
 
 type TmdbMediaType = "movie" | "tv";
 
 type TmdbGenre = { id: number; name: string };
+
+type TmdbImage = {
+    file_path: string;
+    iso_639_1: string | null;
+    vote_average: number;
+    vote_count: number;
+};
+
+type TmdbArtwork = {
+    poster_path?: string | null;
+    backdrop_path?: string | null;
+    images?: { posters?: TmdbImage[]; backdrops?: TmdbImage[] };
+};
 
 type TmdbSearchResult = {
     id: number;
@@ -34,7 +52,7 @@ type TmdbSearchResult = {
     overview?: string;
 };
 
-type TmdbMovie = {
+type TmdbMovie = TmdbArtwork & {
     id: number;
     title: string;
     release_date?: string;
@@ -48,7 +66,7 @@ type TmdbMovie = {
     };
 };
 
-type TmdbShow = {
+type TmdbShow = TmdbArtwork & {
     id: number;
     name: string;
     first_air_date?: string;
@@ -81,7 +99,40 @@ function directorsOf(movie: TmdbMovie): string | null {
     return [...new Set(names)].join(", ") || null;
 }
 
-export function createTmdbClient(getToken: () => Promise<string | undefined>, region = METADATA_REGION): MetadataProvider {
+// TMDB marks textless art with no language, or "xx".
+function imageLanguage(image: TmdbImage): string | null {
+    return image.iso_639_1 && image.iso_639_1 !== "xx" ? image.iso_639_1 : null;
+}
+
+function pickImage(images: TmdbImage[] | undefined, languages: (string | null)[], fallback: string | null | undefined): string | null {
+    for (const language of languages) {
+        const best = (images ?? [])
+            .filter((image) => imageLanguage(image) === language)
+            .sort((a, b) => b.vote_average - a.vote_average || b.vote_count - a.vote_count)[0];
+        if (best) return best.file_path;
+    }
+    return fallback ?? null;
+}
+
+function tmdbImage(path: string | null, size: string): ProviderImage | null {
+    if (!path || !IMAGE_PATH.test(path)) return null;
+    return { path, url: `${IMAGE_URL}/${size}${path}` };
+}
+
+function imagesOf(media: TmdbArtwork, language: string): ProviderDetail["images"] {
+    return {
+        cover: tmdbImage(pickImage(media.images?.posters, [language, null], media.poster_path), POSTER_SIZE),
+        backdrop: tmdbImage(pickImage(media.images?.backdrops, [null, language], media.backdrop_path), BACKDROP_SIZE),
+    };
+}
+
+export function createTmdbClient(
+    getToken: () => Promise<string | undefined>,
+    region = METADATA_REGION,
+    language = METADATA_LANGUAGE
+): MetadataProvider {
+    const imageLanguages = `${language},xx,null`;
+
     async function request<T>(path: string, params: Record<string, string> = {}): Promise<T> {
         const token = await getToken();
         if (!token) throw new ProviderNotConfiguredError("tmdb");
@@ -115,7 +166,8 @@ export function createTmdbClient(getToken: () => Promise<string | undefined>, re
 
     async function getMovie(providerId: string): Promise<ProviderDetail> {
         const movie = await request<TmdbMovie>(`/movie/${encodeURIComponent(providerId)}`, {
-            append_to_response: "credits,release_dates",
+            append_to_response: "credits,release_dates,images",
+            include_image_language: imageLanguages,
         });
         return {
             provider: "tmdb",
@@ -132,11 +184,15 @@ export function createTmdbClient(getToken: () => Promise<string | undefined>, re
             genres: toGenres(movie.genres, "movie"),
             collection: await collectionOf(movie),
             platform_ids: [],
+            images: imagesOf(movie, language),
         };
     }
 
     async function getShow(providerId: string): Promise<ProviderDetail> {
-        const show = await request<TmdbShow>(`/tv/${encodeURIComponent(providerId)}`);
+        const show = await request<TmdbShow>(`/tv/${encodeURIComponent(providerId)}`, {
+            append_to_response: "images",
+            include_image_language: imageLanguages,
+        });
         return {
             provider: "tmdb",
             provider_id: String(show.id),
@@ -152,6 +208,7 @@ export function createTmdbClient(getToken: () => Promise<string | undefined>, re
             genres: toGenres(show.genres, "show"),
             collection: null,
             platform_ids: [],
+            images: imagesOf(show, language),
         };
     }
 

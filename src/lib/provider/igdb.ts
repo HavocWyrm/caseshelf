@@ -8,6 +8,7 @@ import {
     ProviderCollection,
     ProviderDetail,
     ProviderGenre,
+    ProviderImage,
     ProviderNotConfiguredError,
     ProviderLookupOptions,
     ProviderRequestError,
@@ -20,10 +21,15 @@ const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API_URL = "https://api.igdb.com/v4";
 const SEARCH_LIMIT = 20;
 const TOKEN_EXPIRY_MARGIN_MS = 60_000;
+const IMAGE_URL = "https://images.igdb.com/igdb/image/upload";
+const COVER_SIZE = "t_cover_big_2x";
+const IMAGE_ID = /^[A-Za-z0-9]+$/;
 
 export type IgdbCredentials = { clientId?: string; clientSecret?: string };
 
 type Named = { id: number; name: string };
+
+type IgdbImage = { image_id?: string };
 
 type IgdbSearchResult = {
     id: number;
@@ -41,6 +47,7 @@ type IgdbGame = IgdbSearchResult & {
     franchises?: Named[];
     collections?: Named[];
     platforms?: number[];
+    cover?: IgdbImage;
 };
 
 const SEARCH_FIELDS = "name, first_release_date, summary, release_dates.date, release_dates.y, release_dates.platform";
@@ -51,7 +58,22 @@ const DETAIL_FIELDS = [
     "involved_companies.developer", "involved_companies.publisher", "involved_companies.company.name",
     "franchise.name", "franchises.name", "collections.name",
     "release_dates.date", "release_dates.y", "release_dates.platform", "platforms",
+    "cover.image_id",
 ].join(", ");
+
+function igdbImage(image: IgdbImage | undefined, size: string): ProviderImage | null {
+    const id = image?.image_id;
+    if (!id || !IMAGE_ID.test(id)) return null;
+    return { path: id, url: `${IMAGE_URL}/${size}/${id}.jpg` };
+}
+
+// IGDB artwork makes poor backdrops; games use the blurred cover.
+function imagesOf(game: IgdbGame): ProviderDetail["images"] {
+    return {
+        cover: igdbImage(game.cover, COVER_SIZE),
+        backdrop: null,
+    };
+}
 
 function assertGame(mediaType: ItemType) {
     if (mediaType !== "game") throw new ProviderUnsupportedMediaError("igdb", mediaType);
@@ -232,6 +254,7 @@ export function createIgdbClient(getCredentials: () => Promise<IgdbCredentials>)
                 genres: genresOf(game),
                 collection: await collectionOf(game),
                 platform_ids: (game.platforms ?? []).map(String),
+                images: imagesOf(game),
             };
         },
 

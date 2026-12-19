@@ -1,7 +1,7 @@
 "use server";
 import pool, { withTransaction } from "@/lib/db";
 import { startup } from "@/lib/startup";
-import { compareTitle } from "@/lib/helpers/sortTitle";
+import { compareCollectionOrder } from "@/lib/helpers/sortTitle";
 import { MovieDetailsInput, MovieItem } from "@/types/item";
 import { MetadataMatch } from "@/types/metadata";
 import { applyMetadata } from "@/lib/provider/applyMetadata";
@@ -47,6 +47,7 @@ export async function getMovies(): Promise<MovieItem[]> {
       collectionItem.type,
       collectionItem.owned,
       collectionItem.release_year,
+      coverImage.file_hash AS cover_hash,
       movie.format_id,
       format.name AS format_name,
       genre.name AS primary_genre_name,
@@ -62,8 +63,9 @@ export async function getMovies(): Promise<MovieItem[]> {
     LEFT JOIN franchise_item franchiseItem ON franchiseItem.collection_item_id = collectionItem.id
     LEFT JOIN franchise ON franchise.id = franchiseItem.franchise_id
     LEFT JOIN item_url ON item_url.collection_item_id = collectionItem.id
+    LEFT JOIN item_image coverImage ON coverImage.collection_item_id = collectionItem.id AND coverImage.kind = 'cover'
   `);
-    return attachGenres(result.rows.sort((a, b) => compareTitle(a.title, b.title)).map((row) => ({
+    return attachGenres(result.rows.sort(compareCollectionOrder).map((row) => ({
         id: row.id,
         title: row.title,
         type: "movie" as const,
@@ -76,5 +78,6 @@ export async function getMovies(): Promise<MovieItem[]> {
         franchise_order: row.franchise_order ?? null,
         site_label: row.site_label ?? null,
         site_url: row.site_url ?? null,
+        cover_hash: row.cover_hash ?? null,
     })));
 }

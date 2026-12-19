@@ -1,6 +1,6 @@
 import "server-only";
-import { LockableField } from "@/lib/helpers/lockableField";
-import { ItemType } from "@/types/item";
+import { TextLockableField } from "@/lib/helpers/lockableField";
+import { ImageKind, ItemType } from "@/types/item";
 import { ConnectionTestResult, Provider } from "@/types/setting";
 
 export type ProviderSearchResult = {
@@ -26,7 +26,12 @@ export type ProviderLookupOptions = {
     platformProviderId?: string;
 };
 
-export type ProviderItemRecord = Partial<Record<Exclude<LockableField, "genre" | "franchise">, string | number | null>>;
+export type ProviderItemRecord = Partial<Record<Exclude<TextLockableField, "genre" | "franchise">, string | number | null>>;
+
+export type ProviderImage = {
+    path: string;
+    url: string;
+};
 
 export type ProviderDetail = {
     provider: Provider;
@@ -36,6 +41,7 @@ export type ProviderDetail = {
     genres: ProviderGenre[];
     collection: ProviderCollection | null;
     platform_ids: string[];
+    images: Record<ImageKind, ProviderImage | null>;
 };
 
 export interface MetadataProvider {

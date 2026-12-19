@@ -1,4 +1,4 @@
-export type JobName = "backfill" | "refresh_stale" | "cleanup";
+export type JobName = "backfill" | "refresh_stale" | "repair_images" | "cleanup";
 
 export type JobRunStatus = "running" | "success" | "failed";
 

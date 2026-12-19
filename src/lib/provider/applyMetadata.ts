@@ -2,14 +2,18 @@ import "server-only";
 import { PoolClient } from "pg";
 import { withTransaction } from "@/lib/db";
 import { startup } from "@/lib/startup";
-import { LOCKABLE_FIELD, LockableField } from "@/lib/helpers/lockableField";
+import { IMAGE_KIND, isImageKind, LOCKABLE_FIELD, LockableField, mergeLocks, TextLockableField } from "@/lib/helpers/lockableField";
+import { prepareProviderImages, PreparedImages } from "@/lib/image/providerImage";
 import { setItemGenres } from "@/lib/repository/genre";
 import { upsertFranchiseLink } from "@/lib/repository/franchise";
+import { findGroupUpload, upsertItemImage } from "@/lib/repository/itemImage";
 import { ProviderDetail, ProviderGenre } from "@/lib/provider/provider";
-import { ItemType } from "@/types/item";
+import { ImageKind, ItemType } from "@/types/item";
 import { Provider } from "@/types/setting";
 
-type ScalarField = Exclude<LockableField, "genre" | "franchise">;
+type ScalarField = Exclude<TextLockableField, "genre" | "franchise">;
+
+export type ApplyMetadataResult = { imagesComplete: boolean };
 
 const FIELD_TABLE = {
     title: "collection_item",
@@ -67,13 +71,45 @@ async function resolveGenre(client: PoolClient, provider: Provider, genre: Provi
     return resolveGenre(client, provider, genre, true);
 }
 
-export async function applyMetadata(itemId: number, detail: ProviderDetail, client?: PoolClient): Promise<void> {
+// Download before opening the transaction, so rows aren't locked during network calls.
+export async function applyMetadata(itemId: number, detail: ProviderDetail, client?: PoolClient): Promise<ApplyMetadataResult> {
     await startup();
-    if (client) return writeMetadata(client, itemId, detail);
-    await withTransaction((transaction) => writeMetadata(transaction, itemId, detail));
+    const prepared = await prepareProviderImages(itemId, detail);
+    if (client) await writeMetadata(client, itemId, detail, prepared);
+    else await withTransaction((transaction) => writeMetadata(transaction, itemId, detail, prepared));
+    return { imagesComplete: prepared.complete };
 }
 
-async function writeMetadata(client: PoolClient, itemId: number, detail: ProviderDetail): Promise<void> {
+async function writeImages(
+    client: PoolClient,
+    itemId: number,
+    detail: ProviderDetail,
+    locked: Set<string>,
+    prepared: PreparedImages
+): Promise<ImageKind[]> {
+    const inherited: ImageKind[] = [];
+    for (const kind of IMAGE_KIND) {
+        if (locked.has(kind)) continue;
+        const upload = await findGroupUpload(client, itemId, kind);
+        if (upload) {
+            await upsertItemImage(client, itemId, kind, "upload", upload, null);
+            inherited.push(kind);
+            continue;
+        }
+        const image = prepared.images[kind];
+        if (image) {
+            await upsertItemImage(client, itemId, kind, "provider", image, image.providerPath);
+        } else if (!detail.images[kind]) {
+            await client.query(
+                `DELETE FROM item_image WHERE collection_item_id = $1 AND kind = $2 AND source = 'provider'`,
+                [itemId, kind]
+            );
+        }
+    }
+    return inherited;
+}
+
+async function writeMetadata(client: PoolClient, itemId: number, detail: ProviderDetail, prepared: PreparedImages): Promise<void> {
     const itemResult = await client.query(
         `SELECT type, locked_field FROM collection_item WHERE id = $1 FOR UPDATE`,
         [itemId]
@@ -94,7 +130,7 @@ async function writeMetadata(client: PoolClient, itemId: number, detail: Provide
     const typeSets: string[] = [];
     const typeValues: unknown[] = [];
     for (const field of LOCKABLE_FIELD[type] as readonly LockableField[]) {
-        if (field === "genre" || field === "franchise" || locked.has(field)) continue;
+        if (field === "genre" || field === "franchise" || isImageKind(field) || locked.has(field)) continue;
         const value = detail.item[field];
         if (!hasValue(value)) continue;
         const normalised = typeof value === "string" ? value.trim() : value;
@@ -131,4 +167,13 @@ async function writeMetadata(client: PoolClient, itemId: number, detail: Provide
     if (!locked.has("franchise") && detail.collection) {
         await upsertFranchiseLink(itemId, detail.collection.name.trim(), detail.collection.order, client);
     }
+
+    const inherited = await writeImages(client, itemId, detail, locked, prepared);
+    await client.query(
+        `UPDATE collection_item
+     SET locked_field = $1,
+         images_fetched_at = CASE WHEN $2::boolean THEN now() ELSE images_fetched_at END
+     WHERE id = $3`,
+        [mergeLocks([...locked], inherited), prepared.complete, itemId]
+    );
 }

@@ -1,0 +1,20 @@
+import { openImage } from "@/lib/image/store";
+
+export const dynamic = "force-dynamic";
+
+type Context = { params: Promise<{ hash: string }> };
+
+export async function GET(_request: Request, { params }: Context) {
+    const { hash } = await params;
+    const file = await openImage(hash);
+    if (!file) return new Response("Not found", { status: 404 });
+    return new Response(file.stream, {
+        headers: {
+            "Content-Type": "image/webp",
+            "Content-Length": String(file.size),
+            "Cache-Control": "private, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'",
+        },
+    });
+}

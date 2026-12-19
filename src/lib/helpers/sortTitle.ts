@@ -27,3 +27,19 @@ export function compareNumber(
     if (b === null) return nulls === "first" ? 1 : -1;
     return a - b;
 }
+
+type CollectionSortable = {
+    title: string;
+    franchise_name: string | null;
+    franchise_order: number | null;
+    release_year: number | null;
+};
+
+export function compareCollectionOrder(a: CollectionSortable, b: CollectionSortable): number {
+    return (
+        compareTitle(a.franchise_name ?? a.title, b.franchise_name ?? b.title) ||
+        compareNumber(a.franchise_order ?? null, b.franchise_order ?? null) ||
+        compareTitle(a.title, b.title) ||
+        compareNumber(a.release_year ?? null, b.release_year ?? null)
+    );
+}

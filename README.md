@@ -40,7 +40,12 @@ Prerequisites: Node.js and PostgreSQL installed and running
 | `DB_NAME` | Database name |
 | `DB_USER` | Database user |
 | `DB_PASSWORD` | Database password |
-| `METADATA_REGION` | Country code for regional metadata such as film certifications (default: `GB`) |
+| `METADATA_LOCALE` | Language and country for metadata, such as `en-GB`. The country sets film certifications; the language picks poster artwork (default: `en-GB`) |
+| `METADATA_REGION` | Older setting: a country code only, such as `GB`. Still used when `METADATA_LOCALE` is unset or has no country |
+| `IMAGE_DIR` | Where cover and backdrop images are stored (default: `data/images`; set to `/usr/src/app/data/images` in the Docker image) |
+
+### Images
+Covers and backdrops are downloaded from the metadata providers, or uploaded on an item's page (**Images**). They are stored on disk in `IMAGE_DIR`, which `compose.yaml` keeps in the `images` volume. Back that volume up alongside the database. If it's lost, the **Repair images** job, which also runs automatically on the first page load after the app starts, downloads the provider images again; uploaded images can't be recovered that way.
 
 ### Metadata providers
 Optional. Without them, items are entered manually. Add credentials under **Settings → Providers**

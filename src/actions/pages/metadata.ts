@@ -5,7 +5,7 @@ import { getProviderStatuses } from "@/lib/providerSetting";
 import { applyMetadata } from "@/lib/provider/applyMetadata";
 import { fetchDetail, igdbPlatformId, isItemType, providerFor } from "@/lib/provider/lookup";
 import { isProviderNotConfigured } from "@/lib/provider/provider";
-import { LOCKABLE_FIELD } from "@/lib/helpers/lockableField";
+import { isImageKind, LOCKABLE_FIELD } from "@/lib/helpers/lockableField";
 import { ItemType } from "@/types/item";
 import { MetadataPreview, MetadataResult, MetadataSearchResult } from "@/types/metadata";
 
@@ -55,7 +55,7 @@ export async function previewMetadata(
         const detail = await fetchDetail(mediaType, String(providerId), platformId);
         const fields = Object.fromEntries(
             LOCKABLE_FIELD[mediaType]
-                .filter((field) => !COMMON_FIELDS.has(field))
+                .filter((field) => !COMMON_FIELDS.has(field) && !isImageKind(field))
                 .map((field) => [field, detail.item[field as keyof typeof detail.item] ?? null])
         );
         let platformIds: number[] = [];

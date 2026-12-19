@@ -2,6 +2,15 @@ import { ItemMetadataState } from "@/types/metadata";
 
 export type ItemType = "game" | "movie" | "show";
 
+export type ImageKind = "cover" | "backdrop";
+
+export type ImageSource = "provider" | "upload";
+
+export type ItemImage = {
+  hash: string;
+  source: ImageSource;
+};
+
 export type BaseItem = {
   id: number;
   title: string;
@@ -13,7 +22,14 @@ export type BaseItem = {
   site_url: string | null;
   release_year: number | null;
   genres: ItemGenre[];
+  cover_hash: string | null;
 };
+
+export type ItemImageState = {
+  images: Record<ImageKind, ItemImage | null>;
+};
+
+export type ImageResult = { ok: true; message?: string } | { ok: false; message: string };
 
 export type GameItem = BaseItem & {
   type: "game";
@@ -61,9 +77,9 @@ export type ShowMetadata = {
   series_status: string | null;
 };
 
-export type GameDetail = GameItem & GameMetadata & ItemMetadataState;
-export type MovieDetail = MovieItem & MovieMetadata & ItemMetadataState;
-export type ShowDetail = ShowItem & ShowMetadata & ItemMetadataState;
+export type GameDetail = GameItem & GameMetadata & ItemMetadataState & ItemImageState;
+export type MovieDetail = MovieItem & MovieMetadata & ItemMetadataState & ItemImageState;
+export type ShowDetail = ShowItem & ShowMetadata & ItemMetadataState & ItemImageState;
 
 export type DetailsInput = {
   title: string;

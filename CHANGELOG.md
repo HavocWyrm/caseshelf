@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.8.0] - 2026-12-19
+
+### Added
+- Cover art on collection cards and the sort pages, and a backdrop behind each item's details page
+- Covers and backdrops are downloaded from TMDB along with the rest of the metadata, and covers from IGDB. Games use their blurred cover behind the details page, as IGDB's artwork makes a poor backdrop
+- Upload your own cover or backdrop from an item's page. Uploads apply to every copy of the same title (per platform for games) and aren't replaced by refreshes; removing one brings back the provider's picture
+- Settings: Repair images job, which also runs automatically on the first page load after the app starts, re-downloads images missing from disk and fetches them for items matched before this release
+- `METADATA_LOCALE` setting (such as `en-GB`), which also picks the language of poster artwork
+- `images` volume in `compose.yaml` for stored images
+
+### Changed
+- Collection cards show their art in a 2:3 frame above a slim bar carrying the platform or format logo and an owned/wanted mark, with the title as a label underneath; game cards use a 3:4 frame to match IGDB box art, and game cover uploads are cropped to 3:4
+- Platform and format logos are cropped to their artwork and redrawn in one colour where needed, so they read at card size; Ultra HD and Blu-ray use just their badge and disc mark
+- Sort pages list each title with its year, with the cover on the right; franchise names are no longer prefixed
+- Outline buttons are readable in dark mode and over backdrop artwork
+- Franchise and platform/format filters on the collection pages take several choices, each with its own clear button, plus a "Clear filters" button
+- Collection pages keep a franchise's entries together, in franchise order; the Wanted page stays alphabetical
+- "Clean up" also removes image files no item uses
+- Updated Next.js to 16.5.3, React to 19.3.1 and TypeScript to 6.0
+- Updated pg, lucide-react, Tailwind CSS and type definitions to their latest minor versions
+
+### Fixed
+- Detail pages and the franchise field no longer trigger an extra render when their data changes
+- The Geist font is now applied; a typo meant the app had been falling back to Arial
+
+### Security
+- Cleared all `npm audit` findings in development tooling
+- Docker image tracks the current Node 24 release, applies Alpine security updates and no longer ships npm, Yarn or Corepack, clearing all Docker Scout findings in the base image
+
 ## [0.7.0] - 2026-10-04
 
 ### Added

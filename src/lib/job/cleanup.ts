@@ -1,11 +1,27 @@
 import "server-only";
 import pool from "@/lib/db";
 import { LOCKABLE_FIELD } from "@/lib/helpers/lockableField";
+import { removeStoredFile, storedImageFiles } from "@/lib/image/store";
 import { runJob } from "@/lib/job/jobRun";
 import { ItemType } from "@/types/item";
 import { JobSummary } from "@/types/job";
 
 const KEEP_RUNS_PER_JOB = 50;
+// A recent file may belong to a save that hasn't committed yet.
+const IMAGE_GRACE_MS = 60 * 60 * 1000;
+
+async function removeUnusedImageFiles(): Promise<number> {
+    const result = await pool.query(`SELECT DISTINCT file_hash FROM item_image`);
+    const used = new Set<string>(result.rows.map((row) => row.file_hash));
+    const cutoff = Date.now() - IMAGE_GRACE_MS;
+    let removed = 0;
+    for await (const file of storedImageFiles()) {
+        if ((file.hash && used.has(file.hash)) || file.modifiedAt > cutoff) continue;
+        await removeStoredFile(file);
+        removed += 1;
+    }
+    return removed;
+}
 
 export async function runCleanup(runId?: number): Promise<JobSummary> {
     return runJob("cleanup", runId, async (progress, currentRunId) => {
@@ -22,6 +38,8 @@ export async function runCleanup(runId?: number): Promise<JobSummary> {
         OR (collectionItem.type = 'show' AND NOT EXISTS (SELECT 1 FROM show WHERE show.collection_item_id = collectionItem.id))`
         );
         progress.add("brokenItems", brokenItems.rowCount ?? 0);
+
+        progress.add("imageFiles", await removeUnusedImageFiles());
 
         let staleLocks = 0;
         for (const type of Object.keys(LOCKABLE_FIELD) as ItemType[]) {

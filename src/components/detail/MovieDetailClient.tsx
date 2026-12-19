@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Format, MovieDetail } from "@/types/item";
 import { updateMovieDetails } from "@/actions/pages/movieDetails";
@@ -7,6 +7,7 @@ import DetailLayout from "@/components/detail/DetailLayout";
 import GenreList from "@/components/detail/GenreList";
 import FieldLabel from "@/components/metadata/FieldLabel";
 import UnlockButton from "@/components/metadata/UnlockButton";
+import ImageControls from "@/components/metadata/ImageControls";
 import MetadataActions from "@/components/metadata/MetadataActions";
 import MetadataSource from "@/components/metadata/MetadataSource";
 import FranchiseInput from "@/components/ui/FranchiseInput";
@@ -46,10 +47,12 @@ export default function MovieDetailClient({ item, formats }: Props) {
     const [genres, setGenres] = useState(() => selectionFromGenres(item.genres));
     const [formData, setFormData] = useState(() => formDataFrom(item));
 
-    useEffect(() => {
+    const [syncedItem, setSyncedItem] = useState(item);
+    if (syncedItem !== item) {
+        setSyncedItem(item);
         setFormData(formDataFrom(item));
         setGenres(selectionFromGenres(item.genres));
-    }, [item]);
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
@@ -99,6 +102,7 @@ export default function MovieDetailClient({ item, formats }: Props) {
     return (
         <DetailLayout
             title={item.title}
+            images={item.images}
             isEditing={isEditing}
             onEdit={() => setIsEditing(true)}
             onSave={handleSave}
@@ -107,12 +111,15 @@ export default function MovieDetailClient({ item, formats }: Props) {
             titleLock={item.locked_field.includes("title") && <UnlockButton itemId={item.id} lockableField="title" label="Title" />}
             metadataSource={<MetadataSource metadata={item} />}
             topBarActions={
-                <MetadataActions
-                    itemId={item.id}
-                    mediaType="movie"
-                    title={item.title}
-                    metadata={item}
-                />
+                <>
+                    <ImageControls itemId={item.id} mediaType="movie" images={item.images} />
+                    <MetadataActions
+                        itemId={item.id}
+                        mediaType="movie"
+                        title={item.title}
+                        metadata={item}
+                    />
+                </>
             }
             titleInput={
                 <input

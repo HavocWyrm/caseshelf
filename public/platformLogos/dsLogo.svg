@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
-<svg
+<svg xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" width="737.00" height="102.75" viewBox="6.75 6.50 737.00 102.75">
+<svg width="751" height="116"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
    version="1.0"
-   width="750.54327"
-   height="115.8307"
+  
+  
    id="svg101576">
   <defs
      id="defs101578" />
@@ -69,4 +70,5 @@
          id="path100682" />
     </g>
   </g>
+</svg>
 </svg>

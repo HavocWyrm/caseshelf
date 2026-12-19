@@ -14,12 +14,10 @@ export default function FranchiseInput({ value, onChange }: Props) {
     const [isFocused, setIsFocused] = useState(false);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const isSearchable = isFocused && value.trim() !== "";
+
     useEffect(() => {
-        if (!isFocused || !value.trim()) {
-            setSuggestions([]);
-            setShowSuggestions(false);
-            return;
-        }
+        if (!isSearchable) return;
         if (debounceRef.current) clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(async () => {
             const results = await searchFranchises(value);
@@ -29,7 +27,7 @@ export default function FranchiseInput({ value, onChange }: Props) {
         return () => {
             if (debounceRef.current) clearTimeout(debounceRef.current);
         };
-    }, [value, isFocused]);
+    }, [value, isSearchable]);
 
     const handleSelect = (name: string) => {
         onChange(name);
@@ -51,7 +49,7 @@ export default function FranchiseInput({ value, onChange }: Props) {
                 placeholder="e.g. Star Wars"
                 autoComplete="off"
             />
-            {showSuggestions && (
+            {showSuggestions && value.trim() !== "" && (
                 <ul className={formStyles.suggestions}>
                     {suggestions.map((name) => (
                         <li

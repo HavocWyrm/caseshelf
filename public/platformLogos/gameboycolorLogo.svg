@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
-<svg
+<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" width="381.00" height="156.50" viewBox="9.50 4.25 381.00 156.50">
+<svg width="400" height="165"
    xmlns:dc="http://purl.org/dc/elements/1.1/"
    xmlns:cc="http://creativecommons.org/ns#"
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
    version="1.1"
-   width="400"
-   height="165"
+  
+  
    id="svg5242"
    xml:space="preserve"><metadata
      id="metadata5248"><rdf:RDF><cc:Work
@@ -59,3 +60,4 @@
          d="m 123.3648,113.45904 -0.70032,0 0.6384,2.71608 -0.009,0 -1.308,-2.71608 -0.73584,0 -0.0178,2.71608 -0.009,0 -0.6384,-2.71608 -0.70032,0 0.76296,3.24936 1.09512,0 0.0487,-2.56224 0.0103,0 1.24128,2.56224 1.08648,0 -0.76392,-3.24936"
          id="path5280"
          style="fill:#01016b;fill-opacity:1;fill-rule:evenodd;stroke:none" /></g></g></svg>
+</svg>

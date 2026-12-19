@@ -2,6 +2,7 @@ import "server-only";
 import { runBackfill } from "@/lib/job/backfill";
 import { runCleanup } from "@/lib/job/cleanup";
 import { runRefreshStale } from "@/lib/job/refreshStale";
+import { runRepairImages } from "@/lib/job/repairImages";
 import { JobName, JobSummary } from "@/types/job";
 
 export const JOB: Record<JobName, { title: string; description: string; run: (runId?: number) => Promise<JobSummary> }> = {
@@ -15,9 +16,14 @@ export const JOB: Record<JobName, { title: string; description: string; run: (ru
         description: "Fetches metadata again for matched items not refreshed within the configured number of days. Locked fields are kept.",
         run: runRefreshStale,
     },
+    repair_images: {
+        title: "Repair images",
+        description: "Clears image records whose files are missing (for example after restoring a backup without the image folder), then fetches covers and backdrops for matched items that don't have them yet. Fetching also refreshes those items' metadata; locked fields are kept. Runs by itself when the app starts.",
+        run: runRepairImages,
+    },
     cleanup: {
         title: "Clean up",
-        description: "Removes unused franchises, items missing their game/movie/show record, lock names that no longer apply, and job history beyond the last 50 runs per job.",
+        description: "Removes unused franchises, items missing their game/movie/show record, lock names that no longer apply, image files no item uses, and job history beyond the last 50 runs per job.",
         run: runCleanup,
     },
 };

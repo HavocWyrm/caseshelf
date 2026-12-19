@@ -5,6 +5,28 @@
     width: 100%;
     max-width: 64rem;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.45;
+    filter: blur(6px);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 50% 35%, #000 30%, transparent 75%);
+}
+
+.backdropFromCover {
+    opacity: 0.4;
+    filter: blur(10px);
+}
+
+.backdropImage {
+    object-fit: cover;
 }
 
 .topBar {
@@ -37,6 +59,12 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+}
+
+.cardOverImage {
+    background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
 .title {

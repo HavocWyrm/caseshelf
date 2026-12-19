@@ -7,6 +7,7 @@
   --color-surface: #ffffff;
   --color-brand: #5b0b2a;
   --color-brand-hover: #101519;
+  --color-brand-text: var(--color-brand);
   --color-muted: #9fa2b2;
 }
 
@@ -27,6 +28,7 @@
     --color-bg: #18181b;
     --color-surface: #27272a;
     --color-muted: #71717a;
+    --color-brand-text: color-mix(in srgb, var(--color-brand) 30%, #fff);
   }
 }
 
@@ -50,15 +52,17 @@ body {
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium border transition-colors bg-transparent;
-    border-color: var(--color-brand);
-    color: var(--color-brand);
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium border transition-colors;
+    background-color: var(--color-surface);
+    border-color: var(--color-brand-text);
+    color: var(--color-brand-text);
     @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
     @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-outline:hover {
     background-color: var(--color-brand);
+    border-color: var(--color-brand);
     @apply text-white;
   }
 

@@ -6,6 +6,8 @@ services:
       - .env
     ports:
       - 3000:3000
+    volumes:
+      - images:/usr/src/app/data/images
     depends_on:
       db:
         condition: service_healthy
@@ -29,3 +31,4 @@ services:
 
 volumes:
   db-data:
+  images:

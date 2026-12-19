@@ -1,10 +1,14 @@
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { imageUrl } from "@/lib/helpers/image";
+import { ItemImageState } from "@/types/item";
 import styles from "@/styles/detail.module.css";
 
 type Props = {
     title: string;
+    images: ItemImageState["images"];
     isEditing: boolean;
     onEdit: () => void;
     onSave: () => void;
@@ -17,8 +21,20 @@ type Props = {
     children: React.ReactNode;
 };
 
+function Backdrop({ images }: { images: ItemImageState["images"] }) {
+    const image = images.backdrop ?? images.cover;
+    if (!image) return null;
+    const fromCover = !images.backdrop;
+    return (
+        <div className={`${styles.backdrop} ${fromCover ? styles.backdropFromCover : ""}`} aria-hidden="true">
+            <Image src={imageUrl(image.hash)} alt="" fill unoptimized priority className={styles.backdropImage} />
+        </div>
+    );
+}
+
 export default function DetailLayout({
     title,
+    images,
     isEditing,
     onEdit,
     onSave,
@@ -31,8 +47,11 @@ export default function DetailLayout({
     children,
 }: Props) {
     const router = useRouter();
+    const hasArt = Boolean(images.backdrop ?? images.cover);
 
     return (
+        <>
+        <Backdrop images={images} />
         <div className={styles.page}>
             <div className={styles.topBar}>
                 <button className={styles.backButton} onClick={() => router.back()}>
@@ -47,7 +66,7 @@ export default function DetailLayout({
                 )}
             </div>
 
-            <div className={styles.card}>
+            <div className={`${styles.card} ${hasArt ? styles.cardOverImage : ""}`}>
                 {isEditing ? (
                     <div className={styles.field}>
                         <span className={styles.fieldLabel}>Title</span>
@@ -68,5 +87,6 @@ export default function DetailLayout({
                 </div>
             )}
         </div>
+        </>
     );
 }

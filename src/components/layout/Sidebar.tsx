@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gamepad2, Film, Tv, Bookmark, Settings } from "lucide-react";
@@ -22,7 +23,7 @@ export default function Sidebar() {
         <aside className={styles.sidebar}>
             <div className={styles.logo}>
                 <Link href="/" title="Home" aria-label="Home">
-                    <img src="/favicon.ico" alt="CaseShelf" className={styles.favicon} />
+                    <Image src="/favicon.ico" alt="CaseShelf" width={32} height={32} unoptimized className={styles.favicon} />
                 </Link>
             </div>
 

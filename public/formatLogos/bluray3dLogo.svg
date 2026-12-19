@@ -2,9 +2,10 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd" [
 	<!ENTITY ns_flows "http://ns.adobe.com/Flows/1.0/">
 ]>
-<svg version="1.0"
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/" width="222.00" height="127.75" viewBox="7.00 13.75 222.00 127.75">
+<svg width="239" height="157" version="1.0"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/"
-	 x="0px" y="0px" width="239px" height="157px" viewBox="-7.692 -14.393 239 157" enable-background="new -7.692 -14.393 239 157"
+	 x="0px" y="0px" viewBox="-7.692 -14.393 239 157" enable-background="new -7.692 -14.393 239 157"
 	 xml:space="preserve">
 <path fill-rule="evenodd" clip-rule="evenodd" fill="#007DC5" d="M0,103.399v-2.075c0.366-2.544,1.455-5.088,2.373-6.963
 	c0.347-0.703,0.562-1.519,1.187-1.934h24.751c-4.248,8.394,7.773,8.857,15.269,8.301c6.328-0.464,12.29-2.119,15.415-5.034
@@ -63,4 +64,5 @@
 	c10.728,0,19.644-0.991,27.715-3.56c15.986-5.083,27.441-14.233,36.313-26.382c4.375-5.986,8.521-12.803,10.522-20.898
 	c7.202,5.503,2.388,16.748-0.591,22.378c-3.55,6.699-8.203,12.803-13.047,17.642C180.479,118.561,166.279,125.338,147.324,126.373"
 	/>
+</svg>
 </svg>
