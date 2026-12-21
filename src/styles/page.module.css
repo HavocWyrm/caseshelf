@@ -34,3 +34,16 @@
     text-align: center;
     padding: 3rem 0;
 }
+
+@media (max-width: 40rem) {
+    .tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .tab {
+        flex: 1 0 auto;
+        padding: 0.75rem 1rem;
+        white-space: nowrap;
+    }
+}

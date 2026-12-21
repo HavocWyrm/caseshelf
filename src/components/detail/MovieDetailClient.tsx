@@ -101,7 +101,7 @@ export default function MovieDetailClient({ item, formats }: Props) {
 
     return (
         <DetailLayout
-            title={item.title}
+            item={item}
             images={item.images}
             isEditing={isEditing}
             onEdit={() => setIsEditing(true)}

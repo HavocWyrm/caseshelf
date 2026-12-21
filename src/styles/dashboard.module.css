@@ -44,3 +44,25 @@
 .actions {
     flex-shrink: 0;
 }
+
+@media (max-width: 40rem) {
+    .row {
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        padding: 1rem;
+    }
+
+    .count {
+        order: 3;
+        flex-basis: 100%;
+        min-width: 0;
+        padding-left: calc(28px + 1rem);
+        text-align: left;
+        font-size: 0.875rem;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+}

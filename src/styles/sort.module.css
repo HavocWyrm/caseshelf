@@ -117,3 +117,33 @@
     color: var(--color-muted);
     font-size: 0.8rem;
 }
+
+@media (max-width: 40rem) {
+    .page {
+        gap: 1.25rem;
+    }
+
+    .topBar {
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+    }
+
+    .heading {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .count {
+        margin-left: auto;
+    }
+
+    .listItem {
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .itemTitle {
+        padding-left: 0;
+        text-align: left;
+    }
+}

@@ -37,7 +37,7 @@ export default function ShowsClient({ shows, formats, franchises }: Props) {
             {filtered.length === 0 ? (
                 <p className="text-muted">No shows match your filters.</p>
             ) : (
-                <div className="items-grid">
+                <div className={styles.itemsGrid}>
                     {filtered.map((item) => (
                         <ItemCard key={item.id} item={item} />
                     ))}

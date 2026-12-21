@@ -1,8 +1,9 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Film, Tv, Bookmark, Settings } from "lucide-react";
+import { Gamepad2, Film, Tv, Bookmark, Settings, X } from "lucide-react";
 import styles from "@/styles/sidebar.module.css";
 
 const typePages = [
@@ -16,15 +17,36 @@ const mainPages = [
     { name: "Settings", icon: <Settings size={20} />, href: "/settings" },
 ];
 
-export default function Sidebar() {
+type Props = {
+    open: boolean;
+    onClose: () => void;
+};
+
+export default function Sidebar({ open, onClose }: Props) {
     const pathname = usePathname();
+    const sidebarRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        sidebarRef.current?.querySelector<HTMLElement>(`.${styles.closeButton}`)?.focus();
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose();
+        };
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [open, onClose]);
 
     return (
-        <aside className={styles.sidebar}>
+        <>
+        <div className={`${styles.backdrop} ${open ? styles.backdropOpen : ""}`} onClick={onClose} aria-hidden="true" />
+        <aside id="app-sidebar" ref={sidebarRef} className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`}>
             <div className={styles.logo}>
-                <Link href="/" title="Home" aria-label="Home">
+                <Link href="/" title="Home" aria-label="Home" onClick={onClose}>
                     <Image src="/favicon.ico" alt="CaseShelf" width={32} height={32} unoptimized className={styles.favicon} />
                 </Link>
+                <button className={styles.closeButton} onClick={onClose} aria-label="Close menu">
+                    <X size={20} />
+                </button>
             </div>
 
             <nav className={styles.nav}>
@@ -35,7 +57,7 @@ export default function Sidebar() {
                             <li key={name}>
                                 <Link
                                     href={href}
-                                    aria-label={name}
+                                    onClick={onClose}
                                     className={`${styles.subNavItem} ${pathname.startsWith(href) ? styles.subNavItemActive : ""}`}
                                 >
                                     <span className={styles.navIcon}>{icon}</span>
@@ -51,7 +73,7 @@ export default function Sidebar() {
                         <li key={name}>
                             <Link
                                 href={href}
-                                aria-label={name}
+                                onClick={onClose}
                                 className={`${styles.navItem} ${pathname.startsWith(href) ? styles.navItemActive : ""}`}
                             >
                                 <span className={styles.navIcon}>{icon}</span>
@@ -62,5 +84,6 @@ export default function Sidebar() {
                 </ul>
             </nav>
         </aside>
+        </>
     );
 }

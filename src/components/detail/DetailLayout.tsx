@@ -1,13 +1,15 @@
 "use client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Trash2 } from "lucide-react";
 import { imageUrl } from "@/lib/helpers/image";
-import { ItemImageState } from "@/types/item";
+import { getCollectionRoute } from "@/lib/helpers/itemRoute";
+import { useModal } from "@/lib/helpers/ModalContext";
+import { CollectionItem, ItemImageState } from "@/types/item";
 import styles from "@/styles/detail.module.css";
 
 type Props = {
-    title: string;
+    item: CollectionItem;
     images: ItemImageState["images"];
     isEditing: boolean;
     onEdit: () => void;
@@ -33,7 +35,7 @@ function Backdrop({ images }: { images: ItemImageState["images"] }) {
 }
 
 export default function DetailLayout({
-    title,
+    item,
     images,
     isEditing,
     onEdit,
@@ -47,6 +49,7 @@ export default function DetailLayout({
     children,
 }: Props) {
     const router = useRouter();
+    const { openDeleteModal } = useModal();
     const hasArt = Boolean(images.backdrop ?? images.cover);
 
     return (
@@ -73,7 +76,7 @@ export default function DetailLayout({
                         {titleInput}
                     </div>
                 ) : (
-                    <h1 className={styles.title}>{title}{titleLock}</h1>
+                    <h1 className={styles.title}>{item.title}{titleLock}</h1>
                 )}
                 {children}
                 {!isEditing && metadataSource}
@@ -81,6 +84,13 @@ export default function DetailLayout({
 
             {isEditing && (
                 <div className={styles.editControls}>
+                    <button
+                        type="button"
+                        className={styles.deleteButton}
+                        onClick={() => openDeleteModal(item, getCollectionRoute(item.type))}
+                    >
+                        <Trash2 size={14} aria-hidden /> Delete
+                    </button>
                     {saveError && <p className={styles.saveError} role="alert">{saveError}</p>}
                     <button className="btn-outline" onClick={onCancel}>Cancel</button>
                     <button className="btn" onClick={onSave}>Save</button>

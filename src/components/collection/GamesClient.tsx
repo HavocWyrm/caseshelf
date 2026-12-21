@@ -37,7 +37,7 @@ export default function GamesClient({ games, platforms, franchises }: Props) {
             {filtered.length === 0 ? (
                 <p className="text-muted">No games match your filters.</p>
             ) : (
-                <div className="items-grid">
+                <div className={styles.itemsGrid}>
                     {filtered.map((item) => (
                         <ItemCard key={item.id} item={item} />
                     ))}

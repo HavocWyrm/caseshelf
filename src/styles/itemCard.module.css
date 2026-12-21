@@ -158,3 +158,9 @@
     filter: brightness(0) invert(1);
     opacity: 0.9;
 }
+
+@media (hover: none) {
+    .actions {
+        display: none;
+    }
+}

@@ -2,7 +2,12 @@
 import pool from "@/lib/db";
 import { startup } from "@/lib/startup";
 
-export async function deleteItem(id: number) {
+// Bigint ids arrive from the page as strings.
+export async function deleteItem(rawId: number | string) {
+    const id = typeof rawId === "string" && /^\d{1,15}$/.test(rawId) ? Number(rawId) : rawId;
+    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) {
+        throw new Error("Unknown item.");
+    }
     await startup();
     await pool.query(
         `DELETE FROM collection_item WHERE id = $1`,

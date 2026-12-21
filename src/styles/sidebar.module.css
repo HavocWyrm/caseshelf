@@ -1,6 +1,6 @@
 .sidebar {
     width: 9rem;
-    height: 100vh;
+    height: 100dvh;
     position: sticky;
     top: 0;
     display: flex;
@@ -114,4 +114,78 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.closeButton,
+.backdrop {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        width: min(16rem, 80vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .sidebarOpen {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.2s ease;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+        justify-content: space-between;
+    }
+
+    .closeButton {
+        display: flex;
+        padding: 0.5rem;
+        border: none;
+        border-radius: 0.375rem;
+        background: none;
+        color: white;
+        cursor: pointer;
+    }
+
+    .closeButton:hover,
+    .closeButton:focus-visible {
+        background-color: var(--color-brand-hover);
+        outline: none;
+    }
+
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 39;
+        background-color: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .backdropOpen {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .navItem,
+    .subNavItem {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 40rem) and (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebarOpen,
+    .backdrop {
+        transition: none;
+    }
 }

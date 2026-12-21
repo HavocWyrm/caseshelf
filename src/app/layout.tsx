@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@/styles/globals.css";
-import Sidebar from "@/components/layout/Sidebar";
-import Header from "@/components/layout/Header";
+import AppShell from "@/components/layout/AppShell";
 import { ModalProvider } from "@/lib/helpers/ModalContext";
 
 const geistSans = Geist({
@@ -25,15 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} app-body`}>
         <ModalProvider>
-          <div className="app-container">
-            <Sidebar />
-            <div className="content-wrapper">
-              <Header />
-              <main className="main-content">
-                {children}
-              </main>
-            </div>
-          </div>
+          <AppShell>{children}</AppShell>
         </ModalProvider>
       </body>
     </html>

@@ -6,6 +6,7 @@
     align-items: center;
     justify-content: center;
     z-index: 50;
+    padding: 1rem;
 }
 
 .modal {
@@ -14,7 +15,7 @@
     padding: 1.5rem;
     width: 100%;
     max-width: 32rem;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -76,4 +77,10 @@
 
 .deleteButton:hover {
     background-color: #b91c1c;
+}
+
+@media (max-width: 40rem) {
+    .modal {
+        padding: 1.25rem;
+    }
 }

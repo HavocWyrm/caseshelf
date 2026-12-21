@@ -41,6 +41,7 @@ body {
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium transition-colors;
+    gap: 0.375rem;
     @apply text-white;
     background-color: var(--color-brand);
     @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
@@ -53,6 +54,7 @@ body {
 
   .btn-outline {
     @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium border transition-colors;
+    gap: 0.375rem;
     background-color: var(--color-surface);
     border-color: var(--color-brand-text);
     color: var(--color-brand-text);
@@ -66,86 +68,8 @@ body {
     @apply text-white;
   }
 
-  .icon-btn {
-    @apply transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2;
-    color: var(--foreground);
-  }
-
-  .icon-btn:hover {
-    color: var(--color-muted);
-  }
-
-  .app-container {
-    @apply flex h-screen overflow-hidden;
-  }
-
-  .sidebar {
-    @apply w-64 h-full flex flex-col shrink-0;
-    background-color: var(--color-brand);
-    @apply text-white;
-  }
-
-  .nav-item {
-    @apply px-4 py-2 rounded cursor-pointer transition-colors;
-  }
-
-  .nav-item:hover {
-    background-color: var(--color-brand-hover);
-  }
-
-  .nav-item-active {
-    @apply font-semibold;
-    background-color: var(--color-brand-hover);
-  }
-
-  .content-wrapper {
-    @apply flex flex-col flex-1 overflow-hidden;
-  }
-
-  .app-header {
-    @apply border-b shrink-0;
-    background-color: var(--color-surface);
-    border-color: var(--color-muted);
-    height: 4rem;
-  }
-
-  .header-content {
-    @apply h-full px-6 flex items-center;
-  }
-
-  .header-title {
-    @apply text-2xl font-semibold;
-    color: var(--foreground);
-  }
-
-  .main-content {
-    @apply flex-1 overflow-y-auto p-6;
-    background-color: var(--color-bg);
-  }
-
-  .card {
-    @apply rounded-2xl shadow-md p-4;
-    background-color: var(--color-surface);
-    color: var(--foreground);
-  }
-
-  .heading {
-    @apply text-2xl font-semibold mb-2;
-    color: var(--foreground);
-  }
-
-  .subheading {
-    @apply text-lg font-medium mb-1;
-    color: var(--foreground);
-  }
-
   .text-muted {
     @apply text-sm;
     color: var(--color-muted);
-  }
-
-  .items-grid {
-    @apply grid gap-4 w-full;
-    @apply grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8;
   }
 }

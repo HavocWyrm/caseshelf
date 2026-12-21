@@ -6,11 +6,11 @@ import { CollectionItem } from "@/types/item";
 type ModalState =
     | null
     | { type: "add"; itemType: "game" | "movie" | "show" }
-    | { type: "delete"; item: CollectionItem };
+    | { type: "delete"; item: CollectionItem; redirectTo?: string };
 
 type ModalContextType = {
     openAddModal: (itemType: "game" | "movie" | "show") => void;
-    openDeleteModal: (item: CollectionItem) => void;
+    openDeleteModal: (item: CollectionItem, redirectTo?: string) => void;
     closeModal: () => void;
 };
 
@@ -30,8 +30,8 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
         setModalState({ type: "add", itemType });
     }, []);
 
-    const openDeleteModal = useCallback((item: CollectionItem) => {
-        setModalState({ type: "delete", item });
+    const openDeleteModal = useCallback((item: CollectionItem, redirectTo?: string) => {
+        setModalState({ type: "delete", item, redirectTo });
     }, []);
 
     const closeModal = useCallback(() => {
@@ -41,6 +41,12 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
     const handleSuccess = useCallback(() => {
         setModalState(null);
         router.refresh();
+    }, [router]);
+
+    const handleDeleted = useCallback((redirectTo?: string) => {
+        setModalState(null);
+        if (redirectTo) router.replace(redirectTo);
+        else router.refresh();
     }, [router]);
 
     const handleSuccessAndContinue = useCallback(() => {
@@ -72,7 +78,7 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
                 />
             )}
             {modalState?.type === "delete" && (
-                <DeleteConfirmModal item={modalState.item} onComplete={handleSuccess} onClose={closeModal} />
+                <DeleteConfirmModal item={modalState.item} onComplete={() => handleDeleted(modalState.redirectTo)} onClose={closeModal} />
             )}
         </ModalContext.Provider>
     );

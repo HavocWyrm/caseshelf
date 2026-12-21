@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-21
+
+### Added
+- On phones, a menu button in the header opens the navigation as a slide-in panel, in place of the always-visible sidebar
+- Delete button on an item's page while editing
+
+### Changed
+- Phone layout (screens narrower than 640px): pages use the full width and scroll instead of cutting content off. Detail page actions wrap under Back, the Wanted table becomes a stacked list, and tabs, dashboard rows, the sort page header and pop-ups fit the screen. Form fields no longer make iOS zoom in
+- Collection grids fit their columns to the space available rather than the screen width, so tablets show fewer, larger cards
+- Collection cards no longer offer Delete on touch screens, where the button was invisible but could still be tapped
+- The header names the current section on item, sort and Wanted pages instead of showing "CaseShelf"
+
+### Fixed
+- Pages no longer run under phone browser toolbars
+- Icons and text no longer touch on buttons such as Images and Add Game
+- Dashboard button tooltips showed placeholder text; they now read "Add Games", "View Games" and so on, and screen readers announce them
+
+### Security
+- Deleting an item rejects anything that isn't a valid item id
+
 ## [0.8.0] - 2026-12-19
 
 ### Added
