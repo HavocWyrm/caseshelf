@@ -59,7 +59,7 @@ Optional. Without them, items are entered manually. Add credentials under **Sett
 - [x] Metadata scraping via external APIs
 - [x] Library organisation tools
 - [ ] Partial ownership for shows (per-season tracking fixed)
-- [ ] Mobile UI improvements
+- [x] Mobile UI improvements
 - [ ] Multi-user support and OAuth
 - [ ] Support for more media types (books, manga, vinyl, etc.)
 - [ ] Mobile app
@@ -71,10 +71,10 @@ Contributions are welcome. Whether it’s bug fixes, features, documentation, or
 For substantial changes, please open an issue first to discuss what you’d like to do. This helps avoid duplicated work and keeps things aligned with the project’s direction.
 
 ### For developers
-- Create a branch using the format `type/your-change`
-  - Accepted types: `feature`, `bug`, `refactor`
-- Keep commit messages clear and descriptive
-- Open a pull request and reference any relevant issues
+- Branch from `main` using the format `type/issue-short-name`, e.g. `feature/13-app-version`
+  - Accepted types: `feature`, `fix`, `refactor`, `chore`, `docs`. Branches with any other prefix are rejected
+- Keep each pull request to one change, and reference the issue it closes
+- Pull requests need one approving review, and are squash-merged into `main`, so the PR title becomes the commit message
 
 I’ll do my best to stay on top of requests, but I’m a solo developer working on this in my free time, so responses may not always be immediate. Thanks in advance for any contributions.
 
